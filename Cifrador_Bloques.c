@@ -72,32 +72,31 @@ void add_padding(char *text, int max_len) {
 
 // Transposición columnar
 void columnar_transposition(char *text, const char *key) {
-    int text_len = strlen(text);
+    int original_len = strlen(text);
     int key_len = 5;
     
     // Si el texto no es múltiplo de 5, agregar padding
     char padded_text[50];
     strcpy(padded_text, text);
     add_padding(padded_text, 50);
-    text_len = strlen(padded_text);
+    int padded_len = strlen(padded_text);
     
-    int rows = text_len / key_len;
+    int rows = padded_len / key_len;
     if (rows == 0) return;
     
     // Crear matriz
-    char matrix[10][6]; // máximo 10 filas, 5 columnas + '\0'
+    char matrix[10][5]; // máximo 10 filas, 5 columnas
     
     // Llenar matriz por filas
     int idx = 0;
     for (int i = 0; i < rows; i++) {
         for (int j = 0; j < key_len; j++) {
-            if (idx < text_len) {
+            if (idx < padded_len) {
                 matrix[i][j] = padded_text[idx++];
             } else {
                 matrix[i][j] = 'A'; // padding adicional si es necesario
             }
         }
-        matrix[i][key_len] = '\0';
     }
     
     // Crear array de índices ordenados por valor ASCII de la clave
@@ -123,16 +122,12 @@ void columnar_transposition(char *text, const char *key) {
     for (int col_idx = 0; col_idx < key_len; col_idx++) {
         int col = order[col_idx];
         for (int row = 0; row < rows; row++) {
-            if (idx < text_len) {
-                text[idx++] = matrix[row][col];
-            }
+            text[idx++] = matrix[row][col];
         }
     }
     
-    // Limitar al tamaño original del texto sin padding extra
-    if (idx > strlen(text)) {
-        text[strlen(text)] = '\0';
-    }
+    // Asegurar que el texto mantiene su longitud con el padding
+    text[padded_len] = '\0';
 }
 
 // Aplicar una ronda completa de cifrado
